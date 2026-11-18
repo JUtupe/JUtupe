@@ -11,9 +11,9 @@ type Project = {
 export const projects: Project[] = [
   {
     id: 'retromachine',
-    title: 'Retromachina',
+    title: 'Retromachine',
     link: 'https://retromachine.eu',
-    about: "Retromachina solves the problem of unstructured retrospectives in agile teams. It provides a structured approach to retrospectives, allowing teams to reflect on their work, identify areas for improvement, and plan actionable steps for future sprints. The tool offers features like voting, and action item tracking.",
+    about: "Retromachine solves the problem of unstructured retrospectives in agile teams. It provides a structured approach to retrospectives, allowing teams to reflect on their work, identify areas for improvement, and plan actionable steps for future sprints. The tool offers features like voting, and action item tracking.",
     images: [
       './images/retromachine/retro_main.webp',
       './images/retromachine/retro_backlog.webp',
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     technologies: ['Next.js', 'Tailwind', 'Prisma', 'PostgreSQL']
   },
   {
-    id: 'rental',
+    id: 'wypozyczajka',
     title: "Wypożyczajka",
     description: 'React native app for managing car rentals.',
     about: "The app allows users to view available cars, make reservations, and manage their rentals. It features a user-friendly interface and integrates with a backend API for data management. Wypożyczajka offers functionalities such as tracking car availability, creating rental agreements, signatures, and generating invoices.",
