@@ -8,16 +8,17 @@ const ContentBox: React.FC<{
   children?: React.ReactNode,
   className?: string
   contentClassName?: string,
-  contentRef?: React.Ref<HTMLDivElement>
-}> = ({title, extra, children, className, contentClassName, contentRef}) => {
+  contentRef?: React.Ref<HTMLDivElement>,
+  srTitle?: string,
+}> = ({title, extra, children, className, contentClassName, contentRef, srTitle}) => {
   return (
-    <div className={cn("flex flex-col bg-gray-900 m-2 border-amber-300 border-2 font-audiowide overflow-hidden neon-inset-amber", className)}>
+    <section className={cn("flex flex-col bg-gray-900 m-2 border-amber-300 border-2 font-audiowide overflow-hidden neon-inset-amber", className)}>
       {title !== undefined && (
         <div className={"group flex justify-between items-center pr-4 bg-amber-300 text-gray-900"}>
-          <span className={"flex items-center gap-1"}>
+          <div className={"flex items-center gap-1"}>
             <span className={"opacity-40"}>//</span>
-            <GlitchText text={title}/>
-          </span>
+            <GlitchText as={"h2"} text={title}/>
+          </div>
 
           {extra !== undefined && (
             <span className={"flex items-center gap-2 opacity-50"}>
@@ -28,10 +29,12 @@ const ContentBox: React.FC<{
         </div>
       )}
 
+      {srTitle !== undefined && <h2 className={"sr-only"}>{srTitle}</h2>}
+
       <div ref={contentRef} className={cn("p-2 size-full", contentClassName)}>
         {children}
       </div>
-    </div>
+    </section>
   )
 }
 

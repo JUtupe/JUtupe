@@ -16,6 +16,7 @@ src/App.tsx                 page grid: profile, contacts, projects, skills, 3D s
 src/components/             UI pieces (ContentBox, ProjectCard/ProjectModal, SkillRow, ExperienceRow, GlitchText, …)
 src/lib/                    data: projects.ts, skills.ts, roomLayout.ts (3D room composition), utils.ts
 src/hooks/                  useMediaQuery, useMultiKeyPress (Shift ×3 → Leva), useScrollBlock
+src/main.tsx, src/Root.tsx, src/entry-server.tsx   client hydrate / shared root / SSR entry for prerender
 src/objects/Scene.tsx       Canvas, lights, post-processing (Leva toggles), OrbitControls, Physics
 src/objects/Room.tsx        loads every model from roomLayout, translucency rules, one fixed RigidBody
 models-src/                 Blockbench sources: room/<id>.bbmodel, textures/*.png, legacy/room.bbmodel (reference)
@@ -27,7 +28,7 @@ scripts/                    bb-mcp.mjs (fallback Blockbench MCP client), pngio.p
 
 ## Developer Commands
 - `npm run dev` — Vite dev server (the `dev` preview config in `.claude/launch.json` runs it on port 5173).
-- `npm run build` — `tsc -b` + `vite build`.
+- `npm run build` — `tsc -b` + `vite build`, then an SSR build of `src/entry-server.tsx` that `scripts/prerender.mjs` renders into `dist/index.html` (static HTML for crawlers/link previews; the client hydrates it, the 3D scene is lazy-loaded after mount).
 - `npm run lint` — ESLint.
 - `npm run preview` — preview the production build.
 
@@ -50,6 +51,10 @@ Rules:
 - Never hand-edit `public/models/room/*.glb` — change the `.bbmodel` and re-export.
 - `models-src/legacy/room.bbmodel` is the original monolithic room, kept only as reference.
 - Don't stretch UVs; add texture area instead. Don't point UVs at transparent areas.
+
+## SEO
+- `index.html` holds title, description, canonical, Open Graph/Twitter tags and JSON-LD (`Person`); `public/` has `robots.txt`, `sitemap.xml`, `site.webmanifest`, favicons and `og-image.jpg` (1200×630).
+- Section titles are real headings: `GlitchText as="h1|h2|h3"`, `ContentBox` renders `<section>` with an `h2` (`title` or visually hidden `srTitle`).
 
 ## Conventions
 - **Type safety**: strict TypeScript (`tsconfig.app.json`).

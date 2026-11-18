@@ -21,9 +21,10 @@ const ProjectCard: React.FC<{
       transition={{duration: 0.1, ease: 'linear'}}
     >
       <div className={"absolute h-full w-0 group-hover:w-full bg-rose-500/30 transition-all"}/>
-      <span className={"z-10 p-1 text-rose-500 font-bold break-all neon-text-rose"}>
-        <GlitchText text={project.title}/>
-      </span>
+      <div className={"z-10 p-1 text-rose-500 font-bold break-all neon-text-rose"}>
+        <GlitchText as={"h3"} text={project.title}/>
+      </div>
+      <p className={"sr-only"}>{project.description ?? project.about}</p>
     </motion.div>
   )
 }

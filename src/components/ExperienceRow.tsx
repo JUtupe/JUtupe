@@ -14,8 +14,8 @@ const ExperienceRow: React.FC<{
         {icon}
       </div>
       <div>
-        <div><GlitchText text={title}/></div>
-        <div className={"opacity-50 text-sm"}>{subtitle}</div>
+        <GlitchText as={"h3"} text={title}/>
+        <p className={"opacity-50 text-sm"}>{subtitle}</p>
       </div>
     </div>
   )
