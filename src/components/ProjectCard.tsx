@@ -5,7 +5,7 @@ import GlitchText from "./GlitchText.tsx";
 
 const ProjectCard: React.FC<{
   id: string,
-  onClick?: () => void,
+  onClick?: (e: React.MouseEvent) => void,
 }> = ({id, onClick}) => {
   const project = projects.find((project) => project.id === id);
 
@@ -14,7 +14,8 @@ const ProjectCard: React.FC<{
   }
 
   return (
-    <motion.div
+    <motion.a
+      href={`#${project.id}`}
       className={"group relative flex flex-col gap-2 bg-rose-500/20 min-h-12 h-full w-full text-sm lg:text-base border-l-4 border-rose-500 corner-cut-br-15 cursor-pointer neon-inset-rose"}
       onClick={onClick}
       layoutId={`project-card-${id}`}
@@ -25,7 +26,7 @@ const ProjectCard: React.FC<{
         <GlitchText as={"h3"} text={project.title}/>
       </div>
       <p className={"sr-only"}>{project.description ?? project.about}</p>
-    </motion.div>
+    </motion.a>
   )
 }
 

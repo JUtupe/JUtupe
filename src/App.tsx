@@ -11,6 +11,7 @@ import {AnimatePresence} from "motion/react";
 import ProjectModal from "./components/ProjectModal";
 import RedDots from "./components/RedDots";
 import useMediaQuery from "./hooks/useMediaQuery";
+import useProjectHash from "./hooks/useProjectHash";
 import {type GlitchPartialOptions, PowerGlitch} from 'powerglitch';
 import {skills} from "./lib/skills.ts";
 import GlitchText from "./components/GlitchText";
@@ -30,7 +31,7 @@ const GLITCH_SETTINGS: GlitchPartialOptions = {
 }
 
 function App() {
-  const [modalProjectId, setModalProjectId] = useState<string | null>(null);
+  const {projectId: modalProjectId, markOpened: onProjectOpen, close: closeProject} = useProjectHash();
   // The prerendered HTML (and the first client render that hydrates it) shows only the loader;
   // the WebGL scene mounts after hydration.
   const [isMounted, setIsMounted] = useState(false);
@@ -113,9 +114,7 @@ function App() {
             <ProjectCard
               id={project.id}
               key={project.id}
-              onClick={() => {
-                setModalProjectId(project.id)
-              }}/>
+              onClick={onProjectOpen}/>
           ))}
         </ContentBox>
         <ContentBox
@@ -212,9 +211,7 @@ function App() {
 
       <AnimatePresence>
         {modalProjectId && (
-          <ProjectModal projectId={modalProjectId} onDismiss={() => {
-            setModalProjectId(null)
-          }}/>
+          <ProjectModal projectId={modalProjectId} onDismiss={closeProject}/>
         )}
       </AnimatePresence>
     </main>
