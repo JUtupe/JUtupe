@@ -38,11 +38,14 @@ export const Scene: React.FC = () => {
         onCreated={({camera}) => {camera.lookAt(0, 6, 0); setIsLoaded(true);}}
         shadows
       >
-        <Physics gravity={[0, -9.81, 0]} debug={debug}>
-          <ambientLight intensity={0.6}/>
-          <directionalLight position={[1, 1, 1]} color={'white'} intensity={1.5}/>
-          <Room/>
-        </Physics>
+        {/* Keep Canvas mounted while Rapier and the room models load. */}
+        <React.Suspense fallback={null}>
+          <Physics gravity={[0, -9.81, 0]} debug={debug}>
+            <ambientLight intensity={0.6}/>
+            <directionalLight position={[1, 1, 1]} color={'white'} intensity={1.5}/>
+            <Room/>
+          </Physics>
+        </React.Suspense>
         <OrbitControls
           makeDefault
           maxDistance={9}
