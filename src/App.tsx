@@ -211,7 +211,7 @@ function App() {
 
       <AnimatePresence>
         {modalProjectId && (
-          <ProjectModal projectId={modalProjectId} onDismiss={closeProject}/>
+          <ProjectModal key={modalProjectId} projectId={modalProjectId} onDismiss={closeProject}/>
         )}
       </AnimatePresence>
     </main>

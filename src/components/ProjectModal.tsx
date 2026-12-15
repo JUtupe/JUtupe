@@ -1,137 +1,166 @@
+import {useCallback, useEffect, useRef, useState, type KeyboardEvent} from "react";
 import {motion} from "motion/react";
-import * as React from "react";
+import {ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, X} from "lucide-react";
+import {PhotoSlider} from "react-photo-view";
 import {projects} from "../lib/projects";
 import {useScrollBlock} from "../hooks/useScrollBlock";
-import {LinkIcon} from "lucide-react";
-import {PhotoView} from "react-photo-view";
-import GlitchText from "./GlitchText.tsx";
 
 interface ProjectModalProps {
   projectId: string;
-  onDismiss?: () => void;
+  onDismiss: () => void;
 }
 
-const Backdrop = ({children, onDismiss}: { children: React.ReactNode, onDismiss?: () => void }) => {
-  return (
-    <motion.div
-      className={"fixed inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center"}
-      onClick={onDismiss}
-      exit={{opacity: 0}}
-      initial={{opacity: 0}}
-      animate={{opacity: 1}}
-      transition={{duration: 0.1}}>
-      {children}
-    </motion.div>
-  )
-}
+const control = "grid size-10 shrink-0 cursor-pointer place-items-center border border-white/20 text-white transition-colors hover:border-amber-300 hover:text-amber-300 focus-visible:outline-amber-300";
+const number = (value: number) => String(value).padStart(2, "0");
 
-const ProjectModal: React.FC<ProjectModalProps> = ({projectId, onDismiss}) => {
-  const project = projects.find((project) => project.id === projectId);
+export default function ProjectModal({projectId, onDismiss}: ProjectModalProps) {
+  const project = projects.find(item => item.id === projectId)!;
+  const {images, title} = project;
+  const [index, setIndex] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
 
-  useScrollBlock()
+  useScrollBlock();
 
-  if (!project) {
-    return null;
+  // Open before mounting the header so Motion can measure its destination.
+  const openDialog = useCallback((element: HTMLDialogElement | null) => {
+    if (!element) return;
+    element.showModal();
+    setDialog(element);
+    return () => element.close();
+  }, []);
+
+  useEffect(() => {
+    strip.current?.children[index]?.scrollIntoView({block: "nearest", inline: "nearest"});
+  }, [index, dialog]);
+
+  const step = (direction: number) => setIndex(current => (current + direction + images.length) % images.length);
+
+  function handleKey(event: KeyboardEvent) {
+    if (zoomed && event.key === "Escape") {
+      // PhotoSlider handles Escape. Prevent the native dialog from closing as well.
+      event.preventDefault();
+      return;
+    }
+    if (zoomed || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    }
   }
 
   return (
-    <Backdrop onDismiss={onDismiss}>
-      <motion.div
-        className={"w-full md:w-2/3 min-h-10 fixed md:relative bottom-0 bg-gray-900 corner-cut-tr-25 max-h-4/5 overflow-y-auto"}
-        onClick={(e) => {
-          e.stopPropagation()
-        }}
-        layout
+    <dialog
+      ref={openDialog}
+      aria-labelledby="project-title"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-gray-950/85 backdrop:backdrop-blur-sm"
+      onKeyDown={handleKey}
+      onCancel={event => {
+        event.preventDefault();
+        if (zoomed) setZoomed(false);
+        else onDismiss();
+      }}
+    >
+      {dialog && <motion.div
         layoutRoot
+        className="grid h-full place-items-center p-3 sm:p-6"
+        onClick={event => { if (event.target === event.currentTarget) onDismiss(); }}
+        initial={{opacity: 0}}
+        animate={{opacity: 1}}
+        exit={{opacity: 0}}
+        transition={{duration: 0.1}}
       >
-        <motion.div
-          layoutId={`project-card-${project.id}`}
-          transition={{duration: 0.1, ease: 'linear'}}
-          className={"group relative flex flex-col gap-2 min-h-10 w-full border-l-4 border-rose-500 bg-rose-500/20"}
-        >
-          <div className={"-z-10 absolute h-full w-0 group-hover:w-full bg-rose-500/30 transition-all"}/>
-          <span className={"p-1 text-rose-500 font-bold text-lg break-all neon-text-rose"}>
-            <GlitchText mode={"idle"} text={project.title}/>
-          </span>
+        <div className="flex max-h-[90dvh] w-full max-w-6xl flex-col">
+          <motion.header
+            layoutId={`project-card-${project.id}`}
+            transition={{duration: 0.1, ease: "linear"}}
+            className="flex shrink-0 items-center gap-4 border border-rose-500 border-b-rose-500/40 bg-gray-900 px-4 py-3 sm:px-6 sm:py-4"
+          >
+              <h2 id="project-title" className="neon-text-rose text-xl text-rose-400 sm:text-3xl">{title}</h2>
+              <div className="segmented h-3 flex-1 bg-rose-500/30"/>
+              <button type="button" className={control} aria-label="Close project" onClick={onDismiss}>
+                <X size={21}/>
+              </button>
+          </motion.header>
 
-          {project.description && (
-            <div className={"p-1"}>
-              {project.description}
-            </div>
-          )}
-        </motion.div>
-
-        <motion.div
-          initial={{opacity: 0, height: 0}}
-          animate={{opacity: 1, height: 'auto'}}
-          transition={{duration: 0.1, ease: 'linear', delay: 0.2}}
-          className={"border-x-2 border-b-2 border-amber-300"}>
-
-          <div className={"w-full h-1 bg-[url('/images/warning.svg')] bg-repeat bg-size-[20px] mb-2"}/>
-
-          {project.link && (
-            <a href={project.link} target={"_blank"} className={"group font-bold flex flex-row space-x-1 px-2"}>
-              <div className={"border-amber-300 border-4 size-8 min-w-8 p-1 flex items-center justify-center"}>
-                <LinkIcon color={"var(--color-amber-300)"} size={24}/>
-              </div>
-
-              <div className={"relative border-b-4 border-amber-300 pr-2 z-10 corner-cut-tr-8"}>
-                <span>Visit project</span>
-                <div className={"absolute -z-10 top-0 bottom-0 w-0 group-hover:w-full bg-amber-300/20 transition-all"}/>
-              </div>
-            </a>
-          )}
-
-          {project.about && (
-            <div className={"mt-4"}>
-              <span className={"bg-amber-300 text-black p-2 pr-5 corner-cut-br-16"}>About</span>
-
-              <div className={"p-2 pb-0 mt-2"}>
-                {project.about}
-              </div>
-            </div>
-          )}
-
-          {project.images && project.images.length > 0 && (
-            <div className={"mt-4"}>
-              <span className={"bg-amber-300 text-black p-2 pr-5 corner-cut-br-16"}>Gallery</span>
-
-              <div className={"flex flex-row gap-2 p-2 mt-2 overflow-x-scroll"}>
-                {project.images.map((image, index) => (
-                  <PhotoView src={image}>
-                    <img
-                      key={index}
-                      src={image}
-                      alt={`${project.title} image ${index + 1}`}
-                      className={"h-40 inline-block border-1 border-amber-300 p-1 cursor-zoom-in"}
-                    />
-
-                  </PhotoView>
-                ))}
-              </div>
-            </div>
-          )}
-
-
-          {project.technologies && project.technologies.length > 0 && (
-            <div className={"mt-4"}>
-              <span className={"bg-amber-300 text-black p-2 pr-5 corner-cut-br-16"}>Technologies</span>
-
-              <div className={"flex flex-row gap-2 flex-wrap p-2 mt-2"}>
-                {project.technologies.map((technology, index) => (
-                  <span
-                    key={index}
-                    className={"text-amber-300 border-amber-300 hover:bg-amber-300/20 border p-2 text-sm"}>
-                    {technology}
+          <motion.div
+            className="corner-cut-br-25 overflow-y-auto overscroll-contain border-x border-b border-rose-500 bg-gray-900"
+            initial={{opacity: 0, height: 0}}
+            animate={{opacity: 1, height: "auto"}}
+            transition={{duration: 0.1, ease: "linear", delay: 0.2}}
+          >
+            <div className="grid gap-5 p-4 sm:gap-7 sm:p-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(18rem,1fr)]">
+              <div className="min-w-0">
+                <button
+                  type="button"
+                  className="relative grid w-full cursor-zoom-in place-items-center overflow-hidden bg-gray-950 outline-amber-300 sm:aspect-video sm:max-h-[48dvh]"
+                  aria-label={`Enlarge ${title} image ${index + 1}`}
+                  onClick={() => setZoomed(true)}
+                >
+                  <img src={images[index]} alt="" className="absolute inset-0 size-full object-cover opacity-30 blur-xl"/>
+                  <img src={images[index]} alt={`${title} screenshot ${index + 1}`} className="relative max-h-[40dvh] w-full object-contain sm:absolute sm:inset-0 sm:h-full sm:max-h-none"/>
+                  <span className="absolute right-2 bottom-2 bg-gray-950/85 p-2 text-white group-hover:text-amber-300">
+                    <Maximize2 size={17}/>
                   </span>
-                ))}
+                </button>
+
+                {images.length > 1 && (
+                  <div className="mt-3 flex items-center gap-2 sm:gap-3">
+                    <button className={control} aria-label="Previous image" onClick={() => step(-1)}><ChevronLeft/></button>
+                    <div ref={strip} className="flex flex-1 gap-2 overflow-x-auto [scrollbar-width:none]">
+                      {images.map((image, i) => (
+                        <button
+                          key={image}
+                          aria-label={`Show image ${i + 1}`}
+                          aria-pressed={i === index}
+                          className="h-12 shrink-0 cursor-pointer border-2 border-transparent opacity-55 transition hover:opacity-100 focus-visible:outline-offset-[-4px] aria-pressed:border-amber-300 aria-pressed:opacity-100 sm:h-16"
+                          onClick={() => setIndex(i)}
+                        >
+                          <img src={image} alt="" className="h-full w-auto"/>
+                        </button>
+                      ))}
+                    </div>
+                    <span aria-live="polite" className="font-mono text-sm text-amber-300">{number(index + 1)}/{number(images.length)}</span>
+                    <button className={control} aria-label="Next image" onClick={() => step(1)}><ChevronRight/></button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col items-start gap-4">
+                {project.description && <p className="text-base leading-snug text-white sm:text-lg">{project.description}</p>}
+                {project.about && <p className="font-sans text-base leading-relaxed text-gray-300">{project.about}</p>}
+                {project.technologies && (
+                  <ul aria-label="Technologies" className="flex flex-wrap gap-2">
+                    {project.technologies.map(tech => (
+                      <li key={tech} className="border border-neon-cyan/35 bg-neon-cyan/5 px-2 py-1 font-mono text-sm text-neon-cyan">{tech}</li>
+                    ))}
+                  </ul>
+                )}
+                {project.link && (
+                  <a
+                    href={project.link} target="_blank" rel="noopener noreferrer"
+                    className="corner-cut-br-15 mt-auto flex w-full items-center justify-between bg-amber-300 px-4 py-3 text-gray-950 transition-colors hover:bg-amber-200"
+                  >
+                    Visit project <ArrowUpRight size={22}/>
+                  </a>
+                )}
               </div>
             </div>
-          )}
-        </motion.div>
-      </motion.div>
-    </Backdrop>
-  )
+          </motion.div>
+        </div>
+      </motion.div>}
+      {dialog && (
+        <PhotoSlider
+          portalContainer={dialog}
+          images={images.map(src => ({key: src, src}))}
+          index={index}
+          onIndexChange={setIndex}
+          visible={zoomed}
+          onClose={() => setZoomed(false)}
+          speed={() => 200}
+        />
+      )}
+    </dialog>
+  );
 }
-
-export default ProjectModal
