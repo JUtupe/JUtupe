@@ -4,7 +4,7 @@ I'm a full-stack developer specializing in **mobile**, **web** and **backend** s
 
 **Professionally**: Team Leader at [Trans.eu](https://trans.eu), where I lead a mobile development team building innovative applications for the Transport & Logistics industry, with a focus on communication tools.
 
-**Privately**: I lead [newbies.pl](https://newbies.pl), mentoring young programmers and developing community-driven tech projects while fostering the next generation of developers.
+**Privately**: I lead [Newbies](https://github.com/Newbies-Workplace), mentoring young programmers and developing community-driven tech projects while fostering the next generation of developers.
 
 ## 🛠️ Technologies I Use Professionally
 

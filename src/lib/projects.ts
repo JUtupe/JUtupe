@@ -23,8 +23,8 @@ export const projects: Project[] = [
   },
   {
     id: 'newbies',
-    title: 'Newbies.pl',
-    link: 'https://newbies.pl',
+    title: 'Newbies',
+    link: 'https://github.com/Newbies-Workplace',
     description: 'Community of junior developers and tech enthusiasts that helps each other grow.',
     about: "Hackathons, lectures and code reviews are our main activities. We organize events both online and offline. Our goal is to create a supportive environment where beginners can learn, share knowledge, and build connections in the tech industry.",
     images: [
@@ -34,7 +34,6 @@ export const projects: Project[] = [
   {
     id: 'jeteo',
     title: "Jeteo",
-    link: 'https://jeteo.newbies.pl',
     description: "The jeteo portal was created to address the need to create RST CodeMeetings events and collect feedback.",
     about: "The project was created using Next.js with Tailwind CSS for the frontend, and Prisma with PostgreSQL for the backend. It features user authentication, event management, and feedback collection functionalities.",
     images: [
